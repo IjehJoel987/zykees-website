@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zykees - Delicious Treats & Foods</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF6B35);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #000, #333);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            color: #FFD700;
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #FFD700;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 0;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            color: #000;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(255, 215, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 2rem;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .food-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .food-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .food-details {
+            padding: 1.5rem;
+        }
+
+        .food-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 0.5rem;
+        }
+
+        .food-price {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #000, #333);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .cart-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .cart-total {
+            background: #000;
+            color: #FFD700;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .login-form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 400px;
+            margin: 2rem auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin: 1.5rem 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .payment-option {
+            background: white;
+            border: 3px solid #FFD700;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-option:hover, .payment-option.selected {
+            background: #FFD700;
+            transform: scale(1.05);
+        }
+
+        .cart-counter {
+            background: #FFD700;
+            color: #000;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            display: none;
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">Zykees</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" onclick="showPage('home')">Home</a>
+                <a href="#" class="nav-link" onclick="showPage('about')">About</a>
+                <a href="#" class="nav-link" onclick="showPage('order')">Order</a>
+                <a href="#" class="nav-link" onclick="showPage('login')">Login/Sign Up</a>
+                <a href="#" class="nav-link" onclick="showPage('cart')">Cart <span class="cart-counter" id="cartCounter">0</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="notification" id="notification">Item added to cart!</div>
+
+    <div class="container">
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Welcome to Zykees</h1>
+                <p>Your favorite Nigerian treats and foods, delivered fresh to your door!</p>
+                <p>🍛 🥧 🎂 🍢 🧁 🌮 🍞 🍰</p>
+            </div>
+            
+            <div class="food-grid">
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&h=200&fit=crop&auto=format" alt="Jollof Rice" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Birthday Cake</div>
+                        <div class="food-price">₦3,500</div>
+                        <button class="btn" onclick="addToCart('Birthday Cake', 3500)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=300&h=200&fit=crop&auto=format" alt="Meat Pie" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Burger (3pcs)</div>
+                        <div class="food-price">₦1,800</div>
+                        <button class="btn" onclick="addToCart('Burger (3pcs)', 1800)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=200&fit=crop&auto=format" alt="Small Chops" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Small Chops Platter</div>
+                        <div class="food-price">₦4,200</div>
+                        <button class="btn" onclick="addToCart('Small Chops Platter', 4200)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&h=200&fit=crop&auto=format" alt="Fried Rice" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Fried Rice & Plantain</div>
+                        <div class="food-price">₦3,000</div>
+                        <button class="btn" onclick="addToCart('Fried Rice & Plantain', 3000)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=300&h=200&fit=crop&auto=format" alt="Cupcakes" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Cookies (6pcs)</div>
+                        <div class="food-price">₦2,400</div>
+                        <button class="btn" onclick="addToCart('Cookies (6pcs)', 2400)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300&h=200&fit=crop&auto=format" alt="Shawarma" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Strawberry Cake</div>
+                        <div class="food-price">₦2,000</div>
+                        <button class="btn" onclick="addToCart('Strawberry Cake', 2000)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=300&h=200&fit=crop&auto=format" alt="Puff Puff" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Burger (10pcs)</div>
+                        <div class="food-price">₦1,500</div>
+                        <button class="btn" onclick="addToCart('Burger (10pcs)', 1500)">Add to Cart</button>
+                    </div>
+                </div>
+                
+                <div class="food-item">
+                    <img src="https://images.unsplash.com/photo-1555939594-58e4c06fce66?w=300&h=200&fit=crop&auto=format" alt="Cake" class="food-image">
+                    <div class="food-details">
+                        <div class="food-name">Chocolate Birthday Cake</div>
+                        <div class="food-price">₦8,500</div>
+                        <button class="btn" onclick="addToCart('Chocolate Birthday Cake', 8500)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT PAGE -->
+        <div id="about" class="page">
+            <div class="hero">
+                <h1>About Zykees</h1>
+                <p>We'll fill this section later with our story, mission, and values!</p>
+                <p>🌟 Quality • Freshness • Excellence 🌟</p>
+            </div>
+        </div>
+
+        <!-- ORDER PAGE (redirects to login) -->
+        <div id="order" class="page">
+            <div class="hero">
+                <h1>Please Login First</h1>
+                <p>You need to login or sign up before you can place an order</p>
+                <button class="btn" onclick="showPage('login')">Go to Login</button>
+            </div>
+        </div>
+
+        <!-- LOGIN PAGE -->
+        <div id="login" class="page">
+            <div class="login-form">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: #000;">Login / Sign Up</h2>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" placeholder="Enter your password">
+                </div>
+                <button class="btn" onclick="login()" style="width: 100%; margin: 1rem 0;">Login</button>
+                <p style="text-align: center; color: #666;">Don't have an account? Sign up above!</p>
+            </div>
+        </div>
+
+        <!-- CART PAGE -->
+        <div id="cart" class="page">
+            <div class="hero">
+                <h1>Your Cart</h1>
+            </div>
+            
+            <div id="cartItems"></div>
+            
+            <div class="cart-total">
+                <h2>Total: ₦<span id="cartTotal">0</span></h2>
+                <button class="btn" onclick="showPage('payment')" style="margin-top: 1rem;">Proceed to Payment</button>
+            </div>
+        </div>
+
+        <!-- PAYMENT PAGE -->
+        <div id="payment" class="page">
+            <div class="hero">
+                <h1>Payment Options</h1>
+                <p>Choose your preferred payment method</p>
+            </div>
+            
+            <div class="payment-options">
+                <div class="payment-option" onclick="selectPayment('card')">
+                    <h3>💳</h3>
+                    <p>Credit/Debit Card</p>
+                </div>
+                <div class="payment-option" onclick="selectPayment('transfer')">
+                    <h3>🏦</h3>
+                    <p>Bank Transfer</p>
+                </div>
+                <div class="payment-option" onclick="selectPayment('cash')">
+                    <h3>💵</h3>
+                    <p>Cash on Delivery</p>
+                </div>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label>Full Name:</label>
+                    <input type="text" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number:</label>
+                    <input type="tel" placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label>Delivery Address:</label>
+                    <input type="text" placeholder="Enter your address">
+                </div>
+                <div class="cart-total">
+                    <h3>Order Total: ₦<span id="paymentTotal">0</span></h3>
+                </div>
+                <button class="btn" onclick="completeOrder()" style="width: 100%; margin-top: 1rem;">Complete Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let isLoggedIn = false;
+
+        function showPage(pageId) {
+            // Handle order page redirect
+            if (pageId === 'order' && !isLoggedIn) {
+                pageId = 'login';
+            }
+            
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update cart display if on cart page
+            if (pageId === 'cart') {
+                updateCartDisplay();
+            }
+            
+            // Update payment total if on payment page
+            if (pageId === 'payment') {
+                updatePaymentTotal();
+            }
+        }
+
+        function addToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            
+            updateCartCounter();
+            showNotification('Item added to cart!');
+        }
+
+        function removeFromCart(name) {
+            cart = cart.filter(item => item.name !== name);
+            updateCartCounter();
+            updateCartDisplay();
+        }
+
+        function updateCartCounter() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCounter').textContent = totalItems;
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="hero"><h2>Your cart is empty</h2><button class="btn" onclick="showPage(\'home\')">Continue Shopping</button></div>';
+                cartTotal.textContent = '0';
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            ₦${item.price} × ${item.quantity} = ₦${itemTotal}
+                        </div>
+                        <button class="btn" onclick="removeFromCart('${item.name}')">Remove</button>
+                    </div>
+                `;
+            });
+            
+            cartItems.innerHTML = html;
+            cartTotal.textContent = total.toLocaleString();
+        }
+
+        function updatePaymentTotal() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('paymentTotal').textContent = total.toLocaleString();
+        }
+
+        function login() {
+            isLoggedIn = true;
+            showNotification('Login successful! You can now place orders.');
+            setTimeout(() => showPage('home'), 1500);
+        }
+
+        function selectPayment(method) {
+            const options = document.querySelectorAll('.payment-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.payment-option').classList.add('selected');
+        }
+
+        function completeOrder() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            alert('Order completed successfully! This is just a mockup - no real payment was processed.');
+            cart = [];
+            updateCartCounter();
+            showPage('home');
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize
+        updateCartCounter();
+    </script>
+</body>
+</html>
